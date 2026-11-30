@@ -17,6 +17,9 @@ jobs:
     name: Build Universal FOSS Debug
     runs-on: ubuntu-latest
     if: github.actor != 'dependabot[bot]'
+    # Ritmo Hero fork: write access only so the step at the end can publish the test APK as a release
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v5
 
@@ -68,3 +71,18 @@ jobs:
           path: app/build/outputs/apk/universalFoss/debug/*.apk
           # a debug apk is only for trying the build, after a week it's just eating actions storage
           retention-days: 7
+
+      # Ritmo Hero fork: the test build as a direct download on the Releases page (no login, no zip)
+      - name: Publish Ritmo Hero test APK
+        if: github.event_name == 'push' && github.ref == 'refs/heads/ritmo-hero'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp "$(ls app/build/outputs/apk/universalFoss/debug/*.apk | head -1)" ritmo-hero.apk
+          gh release delete ritmo-hero-prueba --repo "$GITHUB_REPOSITORY" --cleanup-tag -y || true
+          gh release create ritmo-hero-prueba ritmo-hero.apk \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --prerelease \
+            --title "Ritmo Hero (versión de prueba)" \
+            --notes "Mochy Music con Ritmo Hero, un juego de ritmo sobre la canción que suena. Basado en Mochy Music de realidkroo (github.com/realidkroo/mochy-music). Versión de prueba (debug): se instala aparte de Mochy normal."
