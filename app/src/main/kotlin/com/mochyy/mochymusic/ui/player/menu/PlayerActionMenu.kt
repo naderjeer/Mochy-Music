@@ -110,6 +110,8 @@ fun PlayerActionMenu(
     onEqualizer: (() -> Unit)? = null,
     // opens a page of the app for a module's row (its own page, a search)
     onOpenRoute: ((String) -> Unit)? = null,
+    // opens Ritmo Hero, the rhythm game on this song; no row without it
+    onRitmoHero: (() -> Unit)? = null,
 ) {
     val playerConnection = LocalPlayerConnection.current ?: return
     val trackInfo by playerConnection.uiState.trackInfo.collectAsState()
@@ -412,6 +414,17 @@ fun PlayerActionMenu(
                         onClick = {
                             onDismiss()
                             onEqualizer()
+                        },
+                    )
+                }
+                if (onRitmoHero != null) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    MenuRow(
+                        icon = R.drawable.music_note,
+                        title = stringResource(R.string.ritmo_hero_menu),
+                        onClick = {
+                            onDismiss()
+                            onRitmoHero()
                         },
                     )
                 }

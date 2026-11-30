@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Ritmo Hero: the rhythm game on the song that's playing (player options sheet) -->
+    <string name="ritmo_hero_menu" translatable="false">Ritmo Hero 🎸</string>
+</resources>

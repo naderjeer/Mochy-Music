@@ -484,6 +484,8 @@ private fun PlayerSheet(
         kotlinx.coroutines.delay(180)
         openStudio()
     }
+    // Ritmo Hero, the rhythm game on the song that's playing, from the options sheet
+    var showRitmoHero by remember { mutableStateOf(false) }
     // the equalizer page, from the options sheet or a round button: the player steps down so it's in view
     val openEqualizer: () -> Unit = {
         showActionMenu = false
@@ -1939,11 +1941,20 @@ private fun PlayerSheet(
             com.mochyy.mochymusic.ui.player.info.StreamInfoSheet(onDismiss = { showStreamInfo = false })
         }
 
+        if (showRitmoHero) {
+            com.mochyy.mochymusic.ritmohero.RitmoHeroDialog(onDismiss = { showRitmoHero = false })
+        }
+
         if (showActionMenu) {
             PlayerActionMenu(
                 fromLyrics = menuFromLyrics,
                 onFullVideo = enterVideoMode,
                 onEqualizer = openEqualizer,
+                onRitmoHero = {
+                    showActionMenu = false
+                    menuReveal.floatValue = 0f
+                    showRitmoHero = true
+                },
                 onOpenRoute = { route ->
                     navController.navigate(route)
                     state.collapseSoft()
