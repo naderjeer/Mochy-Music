@@ -511,7 +511,8 @@ private fun PlayerSheet(
     // either page fully up: the style under it stops drawing, and its clocks stop with it
     var styleCovered by remember { mutableStateOf(false) }
     var styleQueueCovered by remember { mutableStateOf(false) }
-    val styleCoveredNow = remember { { styleCovered || styleQueueCovered } }
+    // Ritmo Hero full screen counts as covering the style too, so the player stops drawing behind the game
+    val styleCoveredNow = remember { { styleCovered || styleQueueCovered || showRitmoHero } }
     // the rotate button on the styles' menus, each style remembering its own; never on a tv, which doesn't turn
     val styleCanTurn = playerStyle.turnable && !onTv
     val (styleTurnedSaved, setStyleTurned) = rememberPreference(
@@ -1151,7 +1152,7 @@ private fun PlayerSheet(
                             // under a lyrics page that fills the screen it needn't be drawn
                             modifier = Modifier
                                 .fillMaxSize()
-                                .graphicsLayer { alpha = if (styleCovered || styleQueueCovered) 0f else 1f },
+                                .graphicsLayer { alpha = if (styleCovered || styleQueueCovered || showRitmoHero) 0f else 1f },
                         )
                     }
                 }

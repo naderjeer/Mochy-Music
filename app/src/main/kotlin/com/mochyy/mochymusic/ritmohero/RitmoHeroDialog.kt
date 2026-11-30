@@ -163,11 +163,21 @@ class RitmoHeroBridge(
         }
     }
 
+    // the position Mochy reports only moves when its playback loop wakes (every ~100 ms), so the
+    // clock is anchored on the moment it last moved and runs on from there between wakes
+    private var lastRawMs = Long.MIN_VALUE
+
     fun tick() {
         val player = connection.player
-        positionMs = player.currentPosition
-        stampNs = SystemClock.elapsedRealtimeNanos()
-        playing = player.isPlaying
+        val raw = player.currentPosition
+        val now = SystemClock.elapsedRealtimeNanos()
+        val nowPlaying = player.isPlaying
+        if (raw != lastRawMs || !nowPlaying || !playing) {
+            lastRawMs = raw
+            positionMs = raw
+            stampNs = now
+        }
+        playing = nowPlaying
         wantsPlay = player.playWhenReady
         speed = player.playbackParameters.speed
     }
@@ -240,7 +250,7 @@ class RitmoHeroBridge(
         val base = positionMs.toDouble()
         if (!playing) return base
         val sinceMs = (SystemClock.elapsedRealtimeNanos() - stampNs) / 1_000_000.0
-        return base + sinceMs.coerceIn(0.0, 100.0) * speed
+        return base + sinceMs.coerceIn(0.0, 300.0) * speed
     }
 
     @JavascriptInterface

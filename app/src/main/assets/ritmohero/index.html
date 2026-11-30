@@ -472,9 +472,19 @@ function clockNow(){
 function songTime(){
   if(APP){
     if(appPhase==='lead')return (performance.now()-appT0)/1000-appLead-calib/1000;
-    return BR.position()/1000-calib/1000;
+    return appClock()-calib/1000;
   }
   return clockNow()-startAt-latency-calib/1000;
+}
+// the player's position, smoothed: it runs on the page's own clock and is nudged toward what
+// Mochy reports, so the notes glide instead of following its ~100 ms steps
+let smT=null,smAt=0;
+function appClock(){
+  const raw=BR.position()/1000,now=performance.now();
+  if(smT===null||!BR.isPlaying()){smT=raw;smAt=now;return raw;}
+  const pred=smT+(now-smAt)/1000,err=raw-pred;
+  smT=Math.abs(err)>.15?raw:pred+err*.08;smAt=now;
+  return smT;
 }
 function leadLeft(){return APP?appLead-(performance.now()-appT0)/1000:startAt-actx.currentTime;}
 function mult(){return Math.min(4,1+Math.floor(combo/10));}
@@ -494,7 +504,7 @@ async function startGame(){
     try{ensureCtx();}catch(e){}
     resetRun();
     lookahead=SPEEDS[speed];
-    appLead=Math.max(2.6,lookahead+1.1);appT0=performance.now();appPhase='lead';appLastPlay=performance.now();
+    appLead=Math.max(2.6,lookahead+1.1);appT0=performance.now();appPhase='lead';smT=null;appLastPlay=performance.now();
     BR.restart();
     state='play';show(null);$('#hud').classList.add('on');
     countdown(appLead);
@@ -686,7 +696,7 @@ function frame(now){
     for(let i=firstIdx;i<notes.length;i++){const n=notes[i];if(n.t-t>-LATE)break;if(!n.done)judge(n,'miss',0);}
     while(firstIdx<notes.length&&notes[firstIdx].done)firstIdx++;
     if(APP){
-      if(appPhase==='lead'&&performance.now()-appT0>=appLead*1000){appPhase='song';appLastPlay=performance.now();BR.play();}
+      if(appPhase==='lead'&&performance.now()-appT0>=appLead*1000){appPhase='song';smT=null;appLastPlay=performance.now();BR.play();}
       else if(appPhase==='song'){
         const dur=features.duration;
         if(BR.isPlaying())appLastPlay=performance.now();
